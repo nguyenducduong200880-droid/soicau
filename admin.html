@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản trị &amp; Cấu hình Đồng bộ - XUANTOCDO.VN</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="py-2 px-1 sm:px-2">
+
+  <div class="max-w-[980px] mx-auto bg-white border-2 border-[#9e9e9e] shadow-md">
+
+    <div class="bg-gradient-to-r from-white via-orange-50 to-white px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="no-underline" title="Quay về trang chủ XUANTOCDO.VN">
+          <svg width="165" height="58" viewBox="0 0 210 72" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="xtdGradAdmin" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#ff9800"/>
+                <stop offset="50%" stop-color="#f4511e"/>
+                <stop offset="100%" stop-color="#bf360c"/>
+              </linearGradient>
+            </defs>
+            <circle cx="105" cy="36" r="28" fill="#ffe082" stroke="#fb8c00" stroke-width="2" opacity="0.65"/>
+            <circle cx="96" cy="28" r="7" fill="#fff" stroke="#e65100" stroke-width="1.5"/>
+            <text x="93" y="31" font-size="8" font-weight="bold" fill="#d84315">68</text>
+            <circle cx="114" cy="43" r="7" fill="#fff" stroke="#e65100" stroke-width="1.5"/>
+            <text x="111" y="46" font-size="8" font-weight="bold" fill="#d84315">86</text>
+            <path d="M18 12 L34 32 L14 60 L24 60 L39 38 L52 60 L62 60 L44 32 L60 12 L50 12 L39 26 L28 12 Z" fill="url(#xtdGradAdmin)"/>
+            <path d="M76 12 L134 12 L132 20 L109 20 L102 60 L92 60 L99 20 L74 20 Z" fill="url(#xtdGradAdmin)"/>
+            <polygon points="150,10 184,10 180,17 153,17" fill="url(#xtdGradAdmin)"/>
+            <polygon points="186,12 193,16 189,34 182,32" fill="url(#xtdGradAdmin)"/>
+            <polygon points="182,38 189,40 185,57 178,54" fill="url(#xtdGradAdmin)"/>
+            <polygon points="144,55 176,55 173,62 141,62" fill="url(#xtdGradAdmin)"/>
+            <polygon points="145,38 152,38 148,54 141,54" fill="url(#xtdGradAdmin)"/>
+            <polygon points="149,18 156,18 152,34 145,34" fill="url(#xtdGradAdmin)"/>
+          </svg>
+        </a>
+        <div class="text-xs text-slate-700">
+          <div class="font-bold text-[#d84315] text-sm">XUANTOCDO.VN - TRANG QUẢN TRỊ &amp; ĐỒNG BỘ BACKEND</div>
+          <div class="text-slate-600">Quản lý kết nối GAS Web App, Firebase RTDB, lịch sử crawl và bổ sung kỳ quay thủ công</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a href="index.html" class="bg-[#e64a19] hover:bg-[#d84315] text-white font-bold px-3 py-1.5 rounded text-xs shadow no-underline">
+          ← Quay lại Trang chủ Thống kê
+        </a>
+      </div>
+    </div>
+
+    <div class="xtd-top-nav px-2.5 py-1 flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+      <span id="xtdLiveClock" class="text-white drop-shadow text-[11px]">--</span>
+      <div class="flex flex-wrap items-center gap-3 text-black">
+        <a href="index.html" class="hover:underline">Trang chủ</a>
+        <span>•</span>
+        <span>Quản trị hệ thống (GAS + Firebase RTDB)</span>
+      </div>
+    </div>
+
+    <div class="p-3 space-y-3">
+
+      <!-- Lưu ý quan trọng khi triển khai GitHub Pages -->
+      <div class="border border-[#ff9800] bg-[#fff8e1] p-2.5 text-xs leading-relaxed text-[#333]">
+        <div class="font-bold text-[#bf360c] mb-1">📌 Lưu ý quan trọng khi triển khai GitHub Pages:</div>
+        <ul class="list-disc pl-5 space-y-0.5">
+          <li>Các thông số bạn nhập trên trang này được lưu trong <b>localStorage</b> trên <b>trình duyệt cá nhân của bạn</b>.</li>
+          <li>Nếu muốn <b>mọi người dùng</b> truy cập website trên GitHub Pages đều tự động đồng bộ kết quả mới nhất mà không cần nhập tay, hãy mở tệp <code>js/config.js</code>, dán <code>gasApiUrl</code> (và tùy chọn <code>firebaseRtdbUrl</code>, <code>syncMode</code>) vào hằng số <code>DEFAULT_BACKEND_CONFIG</code> rồi commit/push lên GitHub (xem chi tiết tại <code>docs/HUONG_DAN_TRIEN_KHAI.md</code>).</li>
+          <li><b class="text-[#d50000]">Bảo mật:</b> Tuyệt đối <b>KHÔNG</b> dán <code>ADMIN_TOKEN</code> vào <code>js/config.js</code> hay bất kỳ tệp công khai nào đẩy lên GitHub.</li>
+        </ul>
+      </div>
+
+      <!-- Khung thông báo kết quả thao tác -->
+      <div id="adminActionBanner" class="hidden border px-3 py-2 text-xs font-semibold rounded"></div>
+
+      <!-- Phần 1: Cấu hình kết nối lưu trên trình duyệt -->
+      <section class="border border-[#bdbdbd] bg-white">
+        <div class="xtd-side-header flex items-center justify-between">
+          <span>1. Cấu hình Kết nối Backend (lưu trên trình duyệt hiện tại)</span>
+          <span id="adminConfigBadge" class="text-[11px] font-normal bg-white/20 px-2 py-0.5 rounded">Chưa kiểm tra</span>
+        </div>
+
+        <form onsubmit="handleSaveLocalConfigSubmit(event)" class="p-3 space-y-3 text-xs">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label for="adminGasApiUrl" class="block font-bold text-[#333] mb-1">GAS Web App URL (đuôi <code>/exec</code>)</label>
+              <input type="url" id="adminGasApiUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full border border-slate-400 px-2.5 py-1.5 rounded focus:outline-none focus:border-[#e64a19]">
+              <div class="text-[11px] text-slate-500 mt-0.5">Bắt buộc khi dùng chế độ GAS hoặc sử dụng các thao tác Quản trị bên dưới.</div>
+            </div>
+
+            <div>
+              <label for="adminFirebaseRtdbUrl" class="block font-bold text-[#333] mb-1">Firebase RTDB URL</label>
+              <input type="url" id="adminFirebaseRtdbUrl" placeholder="https://your-project-default-rtdb.firebaseio.com" class="w-full border border-slate-400 px-2.5 py-1.5 rounded focus:outline-none focus:border-[#e64a19]">
+              <div class="text-[11px] text-slate-500 mt-0.5">Dùng khi chọn chế độ đọc trực tiếp từ Firebase Realtime Database.</div>
+            </div>
+
+            <div>
+              <label for="adminSyncMode" class="block font-bold text-[#333] mb-1">Chế độ đồng bộ trên trang chủ</label>
+              <select id="adminSyncMode" class="w-full border border-slate-400 px-2.5 py-1.5 rounded bg-white font-semibold focus:outline-none focus:border-[#e64a19]">
+                <option value="gas">GAS Web App (khuyên dùng — gọi ?action=sync)</option>
+                <option value="rtdb">Firebase RTDB trực tiếp (đọc /meta.json &amp; /draws.json)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="adminTokenInput" class="block font-bold text-[#333] mb-1">Admin Token (khớp Script Property <code>ADMIN_TOKEN</code>)</label>
+              <div class="flex items-center gap-1.5">
+                <input type="password" id="adminTokenInput" placeholder="Nhập ADMIN_TOKEN..." autocomplete="off" class="flex-1 border border-slate-400 px-2.5 py-1.5 rounded focus:outline-none focus:border-[#e64a19]">
+                <button type="button" id="adminToggleTokenBtn" onclick="toggleAdminTokenVisibility()" class="border border-slate-400 bg-[#f5f5f5] hover:bg-orange-50 px-2.5 py-1.5 rounded cursor-pointer font-semibold">Hiện</button>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Chỉ lưu trong <code>localStorage</code> trình duyệt này để xác thực lệnh POST tới GAS.</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button type="submit" class="bg-[#e64a19] hover:bg-[#d84315] text-white font-bold px-3 py-1.5 rounded cursor-pointer shadow-xs">
+              💾 Lưu cấu hình trình duyệt
+            </button>
+            <button type="button" onclick="testBackendConnection()" class="bg-[#2e7d32] hover:bg-[#1b5e20] text-white font-bold px-3 py-1.5 rounded cursor-pointer shadow-xs">
+              🔌 Kiểm tra kết nối (Ping)
+            </button>
+            <button type="button" onclick="loadAdminOverview()" class="bg-[#fb8c00] hover:bg-[#ef6c00] text-white font-bold px-3 py-1.5 rounded cursor-pointer shadow-xs">
+              🔄 Tải tổng quan Quản trị
+            </button>
+            <button type="button" onclick="resetAdminLocalSettings()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-3 py-1.5 rounded cursor-pointer">
+              🧹 Xóa cấu hình trên trình duyệt
+            </button>
+          </div>
+
+          <div class="border border-orange-200 bg-[#fffaf0] p-2.5 rounded space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold text-[#bf360c]">Đoạn mã mẫu để dán vào <code>DEFAULT_BACKEND_CONFIG</code> trong <code>js/config.js</code>:</span>
+              <button type="button" onclick="copyDefaultBackendSnippet()" class="bg-white border border-orange-400 hover:bg-orange-50 text-[#bf360c] font-bold px-2 py-0.5 rounded text-[11px] cursor-pointer">
+                📋 Copy đoạn mã
+              </button>
+            </div>
+            <pre id="adminConfigSnippet" class="bg-white border border-slate-300 p-2 rounded text-[11px] overflow-x-auto text-slate-800 font-mono"></pre>
+          </div>
+        </form>
+      </section>
+
+      <!-- Phần 2: Tổng quan hệ thống & Trigger Crawl -->
+      <section class="border border-[#bdbdbd] bg-white">
+        <div class="xtd-side-header flex flex-wrap items-center justify-between gap-2">
+          <span>2. Trạng thái Tổng quan &amp; Điều khiển Lấy Kết Quả</span>
+          <button type="button" id="btnTriggerCrawl" onclick="triggerRemoteCrawl()" class="bg-[#ffeb3b] hover:bg-[#fdd835] text-[#bf360c] border border-[#d50000] font-extrabold px-2.5 py-0.5 rounded text-xs cursor-pointer disabled:opacity-60">
+            ⚡ Lấy kết quả mới nhất ngay
+          </button>
+        </div>
+
+        <div class="p-3 space-y-3 text-xs">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+            <div class="border border-[#dcdcdc] bg-[#fafafa] p-2.5 rounded">
+              <div class="text-[11px] text-slate-500 font-bold uppercase">Kỳ mới nhất trên Firebase (meta)</div>
+              <div id="overviewMetaLatestDate" class="text-lg font-extrabold text-[#d50000] mt-0.5">--</div>
+              <div id="overviewMetaDetail" class="text-[11px] text-slate-600 mt-0.5">Chưa tải dữ liệu tổng quan</div>
+            </div>
+
+            <div class="border border-[#dcdcdc] bg-[#fafafa] p-2.5 rounded">
+              <div class="text-[11px] text-slate-500 font-bold uppercase">Trạng thái Crawler (/config/xsmb)</div>
+              <div id="overviewCrawlState" class="text-sm font-bold text-[#1565c0] mt-1">--</div>
+              <div id="overviewCrawlDetail" class="text-[11px] text-slate-600 mt-0.5">--</div>
+            </div>
+
+            <div class="border border-[#dcdcdc] bg-[#fafafa] p-2.5 rounded">
+              <div class="text-[11px] text-slate-500 font-bold uppercase">Dữ liệu trình duyệt (IndexedDB)</div>
+              <div id="overviewLocalLatest" class="text-sm font-bold text-[#2e7d32] mt-1">Đang kiểm tra...</div>
+              <div id="overviewLocalDetail" class="text-[11px] text-slate-600 mt-0.5">--</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="font-bold text-[#333] mb-1.5">Lịch sử chạy Crawler gần nhất (<code>/logs/xsmb_crawler</code>):</div>
+            <div class="overflow-x-auto border border-[#bdbdbd]">
+              <table class="w-full border-collapse text-xs">
+                <thead>
+                  <tr class="bg-[#f0f0f0] text-[#333]">
+                    <th class="border-b border-r border-[#bdbdbd] px-2 py-1.5 text-left">Key / Ngày</th>
+                    <th class="border-b border-r border-[#bdbdbd] px-2 py-1.5 text-left">Trạng thái</th>
+                    <th class="border-b border-r border-[#bdbdbd] px-2 py-1.5 text-center">Tổng số</th>
+                    <th class="border-b border-r border-[#bdbdbd] px-2 py-1.5 text-left">Nguồn</th>
+                    <th class="border-b border-r border-[#bdbdbd] px-2 py-1.5 text-left">Thông báo</th>
+                    <th class="border-b border-[#bdbdbd] px-2 py-1.5 text-left">Thời gian</th>
+                  </tr>
+                </thead>
+                <tbody id="overviewLogsBody">
+                  <tr>
+                    <td colspan="6" class="px-3 py-3 text-center text-slate-500">Bấm <b>🔄 Tải tổng quan Quản trị</b> để xem dữ liệu từ Firebase (qua GAS).</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Phần 3: Chỉnh sửa cấu hình nguồn & module -->
+      <section class="border border-[#bdbdbd] bg-white">
+        <div class="xtd-side-header">3. Cấu hình Nguồn Lấy Dữ liệu &amp; Chuyên mục Hiển thị (<code>updateConfig</code>)</div>
+
+        <form onsubmit="saveRemoteConfig(event)" class="p-3 space-y-3 text-xs">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="md:col-span-2">
+              <label for="remoteSourceUrl" class="block font-bold text-[#333] mb-1">URL nguồn lấy kết quả (<code>sourceUrl</code>)</label>
+              <input type="url" id="remoteSourceUrl" value="http://xosothudo.com.vn/" required class="w-full border border-slate-400 px-2.5 py-1.5 rounded focus:outline-none focus:border-[#e64a19]">
+            </div>
+
+            <div>
+              <label for="remoteCrawlAfter" class="block font-bold text-[#333] mb-1">Giờ cho phép chạy (<code>crawlAfter</code>, GMT+7)</label>
+              <input type="text" id="remoteCrawlAfter" value="18:40" pattern="^\d{1,2}:\d{2}$" placeholder="18:40" required class="w-full border border-slate-400 px-2.5 py-1.5 rounded focus:outline-none focus:border-[#e64a19]">
+            </div>
+          </div>
+
+          <div>
+            <label class="inline-flex items-center gap-2 font-bold text-[#333] cursor-pointer">
+              <input type="checkbox" id="remoteCrawlEnabled" checked class="accent-[#e64a19] w-4 h-4">
+              <span>Bật tự động crawl hằng ngày (<code>/config/xsmb/enabled</code>)</span>
+            </label>
+          </div>
+
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <span class="font-bold text-[#333]">Các chuyên mục được bật trên trang chủ (<code>enabledModules</code>):</span>
+              <span class="flex items-center gap-2">
+                <button type="button" onclick="toggleAllModulesSelection(true)" class="text-[#1565c0] hover:underline font-semibold cursor-pointer">Chọn tất cả</button>
+                <span class="text-slate-400">|</span>
+                <button type="button" onclick="toggleAllModulesSelection(false)" class="text-[#bf360c] hover:underline font-semibold cursor-pointer">Bỏ chọn</button>
+              </span>
+            </div>
+            <div id="remoteModulesContainer" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-1.5 border border-[#dcdcdc] bg-[#fafafa] p-2.5 rounded"></div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button type="submit" id="btnSaveRemoteConfig" class="bg-[#e64a19] hover:bg-[#d84315] text-white font-bold px-3.5 py-1.5 rounded cursor-pointer shadow-xs disabled:opacity-60">
+              💾 Lưu cấu hình lên Firebase (qua GAS)
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Phần 4: Nhập / Bổ sung thủ công 1 kỳ quay -->
+      <section class="border border-[#bdbdbd] bg-white">
+        <div class="xtd-side-header">4. Nhập / Bổ sung Thủ công 1 Kỳ quay (<code>saveManualDraw</code>)</div>
+
+        <form onsubmit="submitManualDraw(event)" class="p-3 space-y-3 text-xs">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label for="manualDrawDate" class="block font-bold text-[#333] mb-1">Ngày mở thưởng</label>
+              <input type="date" id="manualDrawDate" onchange="updateManualDrawDatePreview()" required class="w-full border border-slate-400 px-2.5 py-1.5 rounded focus:outline-none focus:border-[#e64a19]">
+              <div id="manualDrawDatePreview" class="text-[11px] text-[#bf360c] font-semibold mt-0.5">--</div>
+            </div>
+
+            <div class="md:col-span-2">
+              <label for="manualKyHieu" class="block font-bold text-[#333] mb-1">Ký hiệu vé (tùy chọn, cách nhau bởi dấu phẩy hoặc khoảng trắng)</label>
+              <input type="text" id="manualKyHieu" placeholder="Ví dụ: 6MU, 12MU, 1MU, 8MU, 15MU, 10MU" class="w-full border border-slate-400 px-2.5 py-1.5 rounded focus:outline-none focus:border-[#e64a19]">
+            </div>
+          </div>
+
+          <div class="text-[11px] text-slate-600 bg-orange-50 border border-orange-200 px-2.5 py-1.5 rounded">
+            Nhập đủ 8 giải; mỗi giải gồm các số (giữ nguyên số <code>0</code> ở đầu) cách nhau bằng <b>dấu phẩy</b> hoặc <b>khoảng trắng</b>. Số lượng số ở mỗi giải có thể thay đổi linh hoạt.
+          </div>
+
+          <div id="manualPrizesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button type="submit" id="btnSaveManualDraw" class="bg-[#2e7d32] hover:bg-[#1b5e20] text-white font-bold px-3.5 py-1.5 rounded cursor-pointer shadow-xs disabled:opacity-60">
+              💾 Lưu kỳ quay thủ công lên Firebase
+            </button>
+            <button type="button" onclick="clearManualDrawForm()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-3 py-1.5 rounded cursor-pointer">
+              🧹 Xóa trắng các giải
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <div class="border border-[#ff9800] bg-[#fff3e0] p-2 text-[11px] leading-relaxed text-[#333]">
+        <b>Lưu ý kỹ thuật:</b> Mọi yêu cầu <code>POST</code> từ trang này tới Google Apps Script đều sử dụng <code>Content-Type: text/plain;charset=utf-8</code> để tương thích CORS trên trình duyệt khi chạy từ GitHub Pages.
+      </div>
+
+    </div>
+  </div>
+
+  <script src="js/config.js" defer></script>
+  <script src="js/storage.js" defer></script>
+  <script src="js/utils.js" defer></script>
+  <script src="js/sync.js" defer></script>
+  <script src="js/admin.js" defer></script>
+</body>
+</html>

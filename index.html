@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XUANTOCDO.VN - Tường Thuật Trực Tiếp &amp; Thống Kê Chuyên Sâu</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="py-2 px-1 sm:px-2">
+
+  <div class="max-w-[980px] mx-auto bg-white border-2 border-[#9e9e9e] shadow-md">
+
+    <div class="bg-gradient-to-r from-white via-orange-50 to-white px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <svg width="165" height="58" viewBox="0 0 210 72" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="xtdGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#ff9800"/>
+              <stop offset="50%" stop-color="#f4511e"/>
+              <stop offset="100%" stop-color="#bf360c"/>
+            </linearGradient>
+          </defs>
+          <circle cx="105" cy="36" r="28" fill="#ffe082" stroke="#fb8c00" stroke-width="2" opacity="0.65"/>
+          <circle cx="96" cy="28" r="7" fill="#fff" stroke="#e65100" stroke-width="1.5"/>
+          <text x="93" y="31" font-size="8" font-weight="bold" fill="#d84315">68</text>
+          <circle cx="114" cy="43" r="7" fill="#fff" stroke="#e65100" stroke-width="1.5"/>
+          <text x="111" y="46" font-size="8" font-weight="bold" fill="#d84315">86</text>
+          <path d="M18 12 L34 32 L14 60 L24 60 L39 38 L52 60 L62 60 L44 32 L60 12 L50 12 L39 26 L28 12 Z" fill="url(#xtdGrad)"/>
+          <path d="M76 12 L134 12 L132 20 L109 20 L102 60 L92 60 L99 20 L74 20 Z" fill="url(#xtdGrad)"/>
+          <polygon points="150,10 184,10 180,17 153,17" fill="url(#xtdGrad)"/>
+          <polygon points="186,12 193,16 189,34 182,32" fill="url(#xtdGrad)"/>
+          <polygon points="182,38 189,40 185,57 178,54" fill="url(#xtdGrad)"/>
+          <polygon points="144,55 176,55 173,62 141,62" fill="url(#xtdGrad)"/>
+          <polygon points="145,38 152,38 148,54 141,54" fill="url(#xtdGrad)"/>
+          <polygon points="149,18 156,18 152,34 145,34" fill="url(#xtdGrad)"/>
+        </svg>
+        <div class="hidden sm:block text-xs text-slate-600">
+          <div class="font-bold text-[#d84315] text-sm">XUANTOCDO.VN - CỔNG THỐNG KÊ XỔ SỐ SIÊU TỐC</div>
+          <div>
+            Kho dữ liệu <span id="bannerYearRange">2017–2026</span> (<span id="bannerTotalDays2026">3637</span> kỳ) •
+            <span id="bannerDataSource" class="text-[#d50000] font-bold">Lưu ý: Kỳ 05/12–17/12 là mẫu cố định, trước 05/12 là dữ liệu mô phỏng</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col items-end gap-1">
+        <div class="flex flex-wrap items-center justify-end gap-1.5">
+          <input type="file" id="xtdJsonFileInput" accept=".json" class="hidden" onchange="importRealJsonFile(event)">
+          <button onclick="document.getElementById('xtdJsonFileInput').click()" class="bg-[#2e7d32] hover:bg-[#1b5e20] text-white font-bold px-2.5 py-1.5 rounded text-xs shadow cursor-pointer" title="Chọn file JSON trên máy tính để nạp dữ liệu thật 100%">
+            📂 Nạp file JSON thật
+          </button>
+          <button onclick="openXtdUpdateModal()" class="bg-[#e64a19] hover:bg-[#d84315] text-white font-bold px-2.5 py-1.5 rounded text-xs shadow cursor-pointer">
+            + Cập Nhật Kết Quả Mới
+          </button>
+          <button id="xtdManualSyncBtn" onclick="manualSyncFromHeader()" class="bg-[#fb8c00] hover:bg-[#ef6c00] text-white font-bold px-2.5 py-1.5 rounded text-xs shadow cursor-pointer disabled:opacity-60" title="Đồng bộ các kỳ quay XSMB mới nhất từ Backend">
+            🔄 Đồng bộ mới
+          </button>
+          <a href="admin.html" class="bg-[#455a64] hover:bg-[#263238] text-white font-bold px-2.5 py-1.5 rounded text-xs shadow inline-flex items-center gap-1 no-underline" title="Cấu hình Backend &amp; Quản trị dữ liệu">
+            ⚙️ Quản trị
+          </a>
+        </div>
+        <div id="xtdSyncStatusBadge" class="text-[11px] text-slate-600 flex items-center gap-1.5">
+          <span id="xtdSyncStatusDot" class="xtd-sync-dot xtd-sync-idle"></span>
+          <span id="xtdSyncStatusText">Chế độ nội bộ (chưa gắn Backend)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="xtd-top-nav px-2.5 py-1 flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+      <span id="xtdLiveClock" class="text-white drop-shadow text-[11px]">Thu - Dec - 17 - 02:02:00 AM</span>
+      <div class="flex flex-wrap items-center gap-3 text-black">
+        <a onclick="openXtdModule('kq-mien-bac')" class="hover:underline cursor-pointer">Home</a>
+        <a onclick="openXtdModule('huong-dan')" class="hover:underline cursor-pointer">Hướng dẫn</a>
+        <a onclick="openXtdModule('kq-mien-bac')" class="hover:underline cursor-pointer">Xổ Số Miền Bắc</a>
+        <a onclick="openXtdModule('kq-mien-trung')" class="hover:underline cursor-pointer">Xổ Số Miền Trung</a>
+        <a onclick="openXtdModule('kq-mien-nam')" class="hover:underline cursor-pointer">Xổ Số Miền Nam</a>
+        <span class="text-[#d50000] font-extrabold">* NGỪNG D.VỤ SMS *</span>
+      </div>
+    </div>
+
+    <div class="flex flex-col md:flex-row p-1.5 gap-2">
+
+      <aside class="w-full md:w-[205px] shrink-0 space-y-1.5">
+
+        <div class="border border-[#bdbdbd] bg-[#f5f5f5]">
+          <div class="xtd-side-header">Thống kê VIP</div>
+          <div class="p-1.5 space-y-0.5 text-[12px] font-bold">
+            <a id="nav-dan-tuan" onclick="openXtdModule('dan-tuan')" class="menu-link">- Dàn loto trong tuần <span class="badge-new">NEW</span></a>
+            <a id="nav-cau-dep" onclick="openXtdModule('cau-dep')" class="menu-link">- Thống kê cầu ngày đẹp <span class="badge-new">NEW</span></a>
+            <a id="nav-tke-hot" onclick="openXtdModule('tke-hot')" class="menu-link">- T.kê HOT XSMB <span class="badge-new">NEW</span></a>
+          </div>
+        </div>
+
+        <div class="border border-[#bdbdbd] bg-[#f5f5f5]">
+          <div class="xtd-side-header">Xổ số Miền Bắc</div>
+          <div class="p-1.5 space-y-2 text-[12px]">
+
+            <div>
+              <div class="flex items-center gap-1.5 font-bold text-[#1565c0] mb-0.5">
+                <span class="inline-block w-3.5 h-3.5 rounded-full bg-gradient-to-br from-amber-400 to-blue-700 border border-slate-500"></span>
+                <span>Sổ kết quả</span>
+              </div>
+              <div class="pl-4 space-y-0.5">
+                <a id="nav-kq-mien-bac" onclick="openXtdModule('kq-mien-bac')" class="menu-link active">Kết quả toàn Miền Bắc</a>
+                <a id="nav-kq-tinh" onclick="openXtdModule('kq-tinh')" class="menu-link">Kết quả theo tỉnh/thành</a>
+              </div>
+            </div>
+
+            <div data-module-row="soi-cau">
+              <div class="flex items-center gap-1.5 font-bold text-[#1565c0]">
+                <span class="inline-block w-3.5 h-3.5 rounded-full bg-gradient-to-br from-blue-400 to-indigo-900 border border-slate-500"></span>
+                <a id="nav-soi-cau" onclick="openXtdModule('soi-cau')" class="menu-link flex-1 font-bold text-[#1565c0]">Soi cầu vị trí &amp; Bạch thủ</a>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center gap-1.5 font-bold text-[#1565c0] mb-0.5">
+                <span class="inline-block w-3.5 h-3.5 rounded-full bg-gradient-to-br from-red-500 to-rose-900 border border-slate-500"></span>
+                <span>Thống kê loto</span>
+              </div>
+              <div class="pl-4 space-y-0.5">
+                <a id="nav-tan-suat" onclick="openXtdModule('tan-suat')" class="menu-link">Thống kê tần suất</a>
+                <a id="nav-tan-so-nhip" onclick="openXtdModule('tan-so-nhip')" class="menu-link">Thống kê tần số nhịp <span class="badge-new">NEW</span></a>
+                <a id="nav-loto-gan" onclick="openXtdModule('loto-gan')" class="menu-link">Thống kê loto gan</a>
+                <a id="nav-loto-theo-giai" onclick="openXtdModule('loto-theo-giai')" class="menu-link">Thống kê loto theo giải</a>
+                <a id="nav-dau-duoi-loto" onclick="openXtdModule('dau-duoi-loto')" class="menu-link">Thống kê đầu đuôi loto <span class="badge-new">NEW</span></a>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center gap-1.5 font-bold text-[#1565c0] mb-0.5">
+                <span class="inline-block w-3.5 h-3.5 rounded-full bg-gradient-to-br from-purple-600 to-slate-900 border border-slate-500"></span>
+                <span>Thống kê giải đặc biệt</span>
+              </div>
+              <div class="pl-4 space-y-0.5">
+                <a id="nav-cham-db" onclick="openXtdModule('cham-db')" class="menu-link">Thống kê chạm đặc biệt <span class="badge-new">NEW</span></a>
+                <a id="nav-db-tuan" onclick="openXtdModule('db-tuan')" class="menu-link">Bảng đặc biệt tuần</a>
+                <a id="nav-db-tong" onclick="openXtdModule('db-tong')" class="menu-link">Bảng đặc biệt theo tổng</a>
+                <a id="nav-db-bo-so" onclick="openXtdModule('db-bo-so')" class="menu-link">Bảng đặc biệt theo bộ số</a>
+                <a id="nav-db-chan-le" onclick="openXtdModule('db-chan-le')" class="menu-link">Bảng đặc biệt theo chẵn lẻ <span class="badge-new">NEW</span></a>
+                <a id="nav-chu-ky-db" onclick="openXtdModule('chu-ky-db')" class="menu-link">Soi cầu đặc biệt <span class="badge-new">NEW</span></a>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="bg-[#009688] text-white font-bold text-center py-2.5 text-sm border border-[#00695c]">
+          Liên Hệ QC
+        </div>
+      </aside>
+
+      <main class="flex-1 min-w-0">
+        <div class="xtd-main-bar flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span id="xtdMainHeading">Tường thuật trực tiếp KQXS MB - Kết quả tự cập nhật không cần bấm phím F5</span>
+          <div class="flex flex-wrap items-center gap-1.5 text-xs font-normal text-black">
+            <span>Kho:</span>
+            <select id="globalSpanYearsFilter" onchange="onGlobalSpanYearsChange(this.value)" class="border border-slate-400 bg-amber-50 px-1.5 py-0.5 font-bold text-[#bf360c]">
+              <option value="1">1 năm (2026)</option>
+              <option value="3">3 năm (2024-2026)</option>
+              <option value="5">5 năm (2022-2026)</option>
+              <option value="10" selected>10 năm (2017-2026)</option>
+            </select>
+            <span>Năm:</span>
+            <select id="globalYearFilter" onchange="onGlobalYearChange(this.value)" class="border border-slate-400 bg-white px-1.5 py-0.5 font-bold">
+              <option value="all">Tất cả năm</option>
+              <option value="2026" selected>2026</option>
+            </select>
+            <span>Tháng:</span>
+            <select id="globalMonthFilter" onchange="onGlobalMonthChange(this.value)" class="border border-slate-400 bg-white px-1.5 py-0.5 font-bold">
+              <option value="all">Tất cả</option>
+              <option value="12" selected>Tháng 12</option>
+              <option value="11">Tháng 11</option>
+              <option value="10">Tháng 10</option>
+              <option value="09">Tháng 09</option>
+              <option value="08">Tháng 08</option>
+              <option value="07">Tháng 07</option>
+              <option value="06">Tháng 06</option>
+              <option value="05">Tháng 05</option>
+              <option value="04">Tháng 04</option>
+              <option value="03">Tháng 03</option>
+              <option value="02">Tháng 02</option>
+              <option value="01">Tháng 01</option>
+            </select>
+            <span>Kỳ:</span>
+            <select id="globalDateSelect" onchange="onGlobalDateChange(this.value)" class="border border-slate-400 bg-white px-1.5 py-0.5 font-bold"></select>
+          </div>
+        </div>
+
+        <div id="xtdWorkspace" class="p-1"></div>
+
+        <div class="mt-4 border border-[#ff9800] bg-[#fff3e0] p-2 text-[11px] leading-relaxed text-[#333]">
+          <b>PS:</b> Mọi thông tin cung cấp trên <b>XUANTOCDO.VN</b> chỉ là nguồn để các bạn tham khảo. Bạn hãy tự chịu trách nhiệm với việc sử dụng thông tin của mình.
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <button id="xtdChatToggleBtn" onclick="toggleXtdChat()" class="fixed bottom-4 right-4 z-50 bg-gradient-to-r from-[#e64a19] to-[#ff7043] hover:from-[#d84315] hover:to-[#e64a19] text-white font-bold px-3.5 py-2.5 rounded-full shadow-xl border-2 border-white flex items-center gap-2 cursor-pointer text-xs">
+    <span>💬 Hỏi Đáp AI XSMB</span>
+  </button>
+
+  <div id="xtdChatPanel" class="fixed bottom-16 right-3 sm:right-4 z-50 w-[92vw] sm:w-[370px] h-[470px] bg-white border-2 border-[#e64a19] rounded-xl shadow-2xl hidden flex-col overflow-hidden">
+    <div class="xtd-side-header flex items-center justify-between px-3 py-2">
+      <span>🤖 Trợ Lý Thống Kê XSMB</span>
+      <div class="flex items-center gap-1.5">
+        <button onclick="copyLocalStatsForGemini()" title="Copy tóm tắt số thật để dán hỏi Gemini" class="bg-white/20 hover:bg-white/30 text-white text-[10px] font-bold px-1.5 py-0.5 rounded cursor-pointer">📋 Copy</button>
+        <button onclick="promptGeminiApiKey()" title="Gắn Gemini API Key để chat tự do" class="bg-white/20 hover:bg-white/30 text-white text-[10px] font-bold px-1.5 py-0.5 rounded cursor-pointer">🔑 Key</button>
+        <button onclick="autoFetchLatestXsmbRealtime()" title="Lấy kết quả XSMB mới nhất từ web" class="bg-white/20 hover:bg-white/30 text-white text-[10px] font-bold px-1.5 py-0.5 rounded cursor-pointer">🔄 KQ</button>
+        <button onclick="toggleXtdChat()" class="text-white font-bold cursor-pointer ml-1">✕</button>
+      </div>
+    </div>
+    <div id="xtdChatMessages" class="flex-1 p-2.5 overflow-y-auto bg-[#fafafa] space-y-2 text-xs">
+      <div class="bg-orange-50 border border-orange-200 rounded-lg p-2 text-slate-800">
+        <b>Đã kết nối trực tiếp kho dữ liệu thật của bạn!</b><br>
+        Chạy hoàn toàn miễn phí, <b>không cần API Key</b>. Bạn có thể hỏi ngay:
+        <ul class="list-disc pl-4 mt-1 text-[#bf360c] font-semibold">
+          <li>Tỷ lệ thắng cầu 5 ngày (cặp &amp; bạch thủ)</li>
+          <li>Top 10 lô gan lâu chưa về nhất</li>
+          <li>Kết quả kỳ mới nhất / ĐB hôm nay</li>
+        </ul>
+      </div>
+    </div>
+    <form onsubmit="handleXtdChatSubmit(event)" class="p-2 border-t border-slate-300 bg-white flex items-center gap-1.5">
+      <input type="text" id="xtdChatInput" placeholder="Nhập câu hỏi thống kê..." class="flex-1 border border-slate-400 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#e64a19]">
+      <button type="submit" id="xtdChatSendBtn" class="bg-[#e64a19] hover:bg-[#d84315] text-white font-bold px-3 py-1.5 rounded-lg text-xs cursor-pointer">Gửi</button>
+    </form>
+  </div>
+
+  <script src="js/config.js" defer></script>
+  <script src="js/storage.js" defer></script>
+  <script src="js/utils.js" defer></script>
+  <script src="js/modules/ket-qua.js" defer></script>
+  <script src="js/modules/soi-cau.js" defer></script>
+  <script src="js/modules/thong-ke-loto.js" defer></script>
+  <script src="js/modules/thong-ke-db.js" defer></script>
+  <script src="js/chat.js" defer></script>
+  <script src="js/sync.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>

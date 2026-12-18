@@ -1,0 +1,46 @@
+name: Crawl XSMB Daily
+
+on:
+  schedule:
+    # 18:42 GMT+7 hằng ngày (11:42 UTC)
+    - cron: '42 11 * * *'
+  workflow_dispatch:
+    inputs:
+      force_crawl:
+        description: 'Ghi đè lại dữ liệu nếu ngày đã tồn tại'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: crawl-xsmb
+  cancel-in-progress: false
+
+jobs:
+  crawl-xsmb:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: 'scripts/requirements.txt'
+
+      - name: Install dependencies
+        run: pip install -r scripts/requirements.txt
+
+      - name: Run XSMB crawler
+        env:
+          FIREBASE_DB_URL: ${{ secrets.FIREBASE_DB_URL }}
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          FORCE_CRAWL: ${{ inputs.force_crawl || 'false' }}
+        run: python scripts/crawl_xsmb.py
