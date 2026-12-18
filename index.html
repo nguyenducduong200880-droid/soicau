@@ -53,6 +53,9 @@
           <button id="xtdManualSyncBtn" onclick="manualSyncFromHeader()" class="bg-[#fb8c00] hover:bg-[#ef6c00] text-white font-bold px-2.5 py-1.5 rounded text-xs shadow cursor-pointer disabled:opacity-60" title="Đồng bộ các kỳ quay XSMB mới nhất từ Backend">
             🔄 Đồng bộ mới
           </button>
+          <button id="xtdOpenExportBtn" onclick="openXtdExportModal()" class="bg-[#1565c0] hover:bg-[#0d47a1] text-white font-bold px-2.5 py-1.5 rounded text-xs shadow cursor-pointer" title="Chọn số năm từ ngày hiện tại và xuất kết quả XSMB ra tệp JSON">
+            📥 Xuất JSON
+          </button>
           <a href="admin.html" class="bg-[#455a64] hover:bg-[#263238] text-white font-bold px-2.5 py-1.5 rounded text-xs shadow inline-flex items-center gap-1 no-underline" title="Cấu hình Backend &amp; Quản trị dữ liệu">
             ⚙️ Quản trị
           </a>
@@ -225,6 +228,56 @@
     </form>
   </div>
 
+  <!-- Hộp thoại Xuất dữ liệu JSON theo số năm -->
+  <div id="xtdExportModal" onclick="if (event.target === this) closeXtdExportModal()" class="fixed inset-0 z-50 bg-black/50 hidden items-center justify-center p-3">
+    <div class="w-full max-w-[460px] bg-white border-2 border-[#e64a19] rounded-lg shadow-2xl overflow-hidden">
+      <div class="xtd-side-header flex items-center justify-between px-3 py-2">
+        <span>📥 Xuất dữ liệu XSMB ra tệp JSON</span>
+        <button type="button" onclick="closeXtdExportModal()" class="text-white font-bold cursor-pointer px-1">✕</button>
+      </div>
+      <div class="p-3 space-y-3 text-xs">
+        <div>
+          <div class="font-bold text-[#333] mb-1.5">Chọn nhanh khoảng thời gian (tính lùi từ ngày hiện tại):</div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-export-preset="1" onclick="selectExportPreset('1')">1 năm</button>
+            <button type="button" data-export-preset="3" onclick="selectExportPreset('3')">3 năm</button>
+            <button type="button" data-export-preset="5" onclick="selectExportPreset('5')">5 năm</button>
+            <button type="button" data-export-preset="8" onclick="selectExportPreset('8')">8 năm</button>
+            <button type="button" data-export-preset="all" onclick="selectExportPreset('all')">Toàn bộ</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="xtdExportYearsInput" class="font-bold text-[#333]">Hoặc nhập số năm:</label>
+          <input type="number" id="xtdExportYearsInput" min="1" max="50" value="5" oninput="onExportYearsInputChange()" class="w-20 border border-slate-400 rounded px-2 py-1 font-bold text-center focus:outline-none focus:border-[#e64a19]">
+          <span class="text-slate-600">năm gần nhất</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4 text-[11px] text-slate-700">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input type="checkbox" id="xtdExportCompactCheckbox" onchange="updateExportPreview()" class="accent-[#e64a19]">
+            <span>Nén gọn 1 dòng (giảm dung lượng)</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input type="checkbox" id="xtdExportKyHieuCheckbox" onchange="updateExportPreview()" class="accent-[#e64a19]">
+            <span>Kèm ký hiệu vé (nếu có)</span>
+          </label>
+        </div>
+
+        <div id="xtdExportPreviewBox" class="bg-orange-50 border border-orange-200 rounded p-2.5 text-slate-800"></div>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" onclick="closeXtdExportModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-3 py-1.5 rounded cursor-pointer">
+            Đóng
+          </button>
+          <button type="button" id="xtdConfirmExportBtn" onclick="downloadXsmbJsonExport()" class="bg-[#1565c0] hover:bg-[#0d47a1] text-white font-bold px-3.5 py-1.5 rounded shadow cursor-pointer disabled:opacity-50">
+            ⬇️ Tải file JSON về
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="js/config.js" defer></script>
   <script src="js/storage.js" defer></script>
   <script src="js/utils.js" defer></script>
@@ -234,6 +287,7 @@
   <script src="js/modules/thong-ke-db.js" defer></script>
   <script src="js/chat.js" defer></script>
   <script src="js/sync.js" defer></script>
+  <script src="js/export.js" defer></script>
   <script src="js/app.js" defer></script>
 </body>
 </html>
