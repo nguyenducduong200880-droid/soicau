@@ -152,9 +152,9 @@ function buildExportFileName(windowInfo) {
     : `xsmb_${windowInfo.yearsCount}nam`;
 
   if (firstKey && lastKey) {
-    return `${prefix}_${firstKey}_${lastKey}.json`;
+    return `${prefix}_${firstKey}_${lastKey}.md`;
   }
-  return `${prefix}.json`;
+  return `${prefix}.md`;
 }
 
 function updateExportPresetButtonsUI() {
@@ -209,7 +209,7 @@ function updateExportPreview() {
     compact: Boolean(compactCb && compactCb.checked),
     includeKyHieu: Boolean(kyHieuCb && kyHieuCb.checked)
   });
-  const byteSize = new Blob([jsonStr], { type: 'application/json' }).size;
+  const byteSize = new Blob([jsonStr], { type: 'text/markdown;charset=utf-8' }).size;
 
   if (previewEl) {
     const windowLabel = info.mode === 'all'
@@ -273,7 +273,7 @@ function downloadXsmbJsonExport() {
   });
   const fileName = buildExportFileName(info);
 
-  const blob = new Blob([jsonContent], { type: 'application/json;charset=utf-8' });
+  const blob = new Blob([jsonContent], { type: 'text/markdown;charset=utf-8' });
   const blobUrl = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = blobUrl;
