@@ -44,25 +44,30 @@
       <div class="flex flex-col items-end gap-1">
         <div class="flex flex-wrap items-center justify-end gap-1.5">
           <input type="file" id="xtdJsonFileInput" accept=".json" class="hidden" onchange="importRealJsonFile(event)">
-          <button onclick="document.getElementById('xtdJsonFileInput').click()" class="bg-[#2e7d32] hover:bg-[#1b5e20] text-white font-bold px-2.5 py-1.5 rounded text-xs shadow cursor-pointer" title="Chọn file JSON trên máy tính để nạp dữ liệu thật 100%">
+          <button onclick="guardHeaderAction('import-json')" class="bg-[#2e7d32] hover:bg-[#1b5e20] text-white font-bold px-2.5 py-1.5 rounded text-xs shadow cursor-pointer" title="Chọn file JSON trên máy tính để nạp dữ liệu thật 100% (yêu cầu mật khẩu)">
             📂 Nạp file JSON thật
           </button>
-          <button onclick="openXtdUpdateModal()" class="bg-[#e64a19] hover:bg-[#d84315] text-white font-bold px-2.5 py-1.5 rounded text-xs shadow cursor-pointer">
+          <button onclick="guardHeaderAction('update-modal')" class="bg-[#e64a19] hover:bg-[#d84315] text-white font-bold px-2.5 py-1.5 rounded text-xs shadow cursor-pointer" title="Cập nhật dữ liệu từ tệp JSON (yêu cầu mật khẩu)">
             + Cập Nhật Kết Quả Mới
           </button>
-          <button id="xtdManualSyncBtn" onclick="manualSyncFromHeader()" class="bg-[#fb8c00] hover:bg-[#ef6c00] text-white font-bold px-2.5 py-1.5 rounded text-xs shadow cursor-pointer disabled:opacity-60" title="Đồng bộ các kỳ quay XSMB mới nhất từ Backend">
+          <button id="xtdManualSyncBtn" onclick="guardHeaderAction('manual-sync')" class="bg-[#fb8c00] hover:bg-[#ef6c00] text-white font-bold px-2.5 py-1.5 rounded text-xs shadow cursor-pointer disabled:opacity-60" title="Đồng bộ các kỳ quay XSMB mới nhất từ Backend (yêu cầu mật khẩu)">
             🔄 Đồng bộ mới
           </button>
-          <button id="xtdOpenExportBtn" onclick="openXtdExportModal()" class="bg-[#1565c0] hover:bg-[#0d47a1] text-white font-bold px-2.5 py-1.5 rounded text-xs shadow cursor-pointer" title="Chọn số năm từ ngày hiện tại và xuất kết quả XSMB ra tệp JSON">
+          <button id="xtdOpenExportBtn" onclick="guardHeaderAction('export-json')" class="bg-[#1565c0] hover:bg-[#0d47a1] text-white font-bold px-2.5 py-1.5 rounded text-xs shadow cursor-pointer" title="Chọn số năm từ ngày hiện tại và xuất kết quả XSMB ra tệp JSON (yêu cầu mật khẩu)">
             📥 Xuất JSON
           </button>
-          <a href="admin.html" class="bg-[#455a64] hover:bg-[#263238] text-white font-bold px-2.5 py-1.5 rounded text-xs shadow inline-flex items-center gap-1 no-underline" title="Cấu hình Backend &amp; Quản trị dữ liệu">
+          <a href="admin.html" onclick="return guardHeaderLink(event, 'open-admin')" class="bg-[#455a64] hover:bg-[#263238] text-white font-bold px-2.5 py-1.5 rounded text-xs shadow inline-flex items-center gap-1 no-underline" title="Cấu hình Backend &amp; Quản trị dữ liệu (yêu cầu mật khẩu)">
             ⚙️ Quản trị
           </a>
         </div>
-        <div id="xtdSyncStatusBadge" class="text-[11px] text-slate-600 flex items-center gap-1.5">
-          <span id="xtdSyncStatusDot" class="xtd-sync-dot xtd-sync-idle"></span>
-          <span id="xtdSyncStatusText">Chế độ nội bộ (chưa gắn Backend)</span>
+        <div class="flex flex-wrap items-center justify-end gap-2">
+          <span id="xtdHeaderLockStatus" class="text-[11px] font-semibold text-[#bf360c]">🔒 Nút đang khóa</span>
+          <button type="button" id="xtdHeaderRelockBtn" onclick="relockHeaderActions()" class="hidden text-[11px] font-bold text-[#bf360c] hover:underline cursor-pointer bg-orange-50 border border-orange-300 px-1.5 py-0.5 rounded">Khóa lại</button>
+          <span class="text-slate-300">|</span>
+          <div id="xtdSyncStatusBadge" class="text-[11px] text-slate-600 flex items-center gap-1.5">
+            <span id="xtdSyncStatusDot" class="xtd-sync-dot xtd-sync-idle"></span>
+            <span id="xtdSyncStatusText">Chế độ nội bộ (chưa gắn Backend)</span>
+          </div>
         </div>
       </div>
     </div>
@@ -228,6 +233,37 @@
     </form>
   </div>
 
+  <!-- Hộp thoại nhập mật khẩu chống bấm nhầm cho các nút chức năng -->
+  <div id="xtdAuthModal" onclick="if (event.target === this) closeHeaderPasswordModal()" class="fixed inset-0 z-50 bg-black/50 hidden items-center justify-center p-3">
+    <div class="w-full max-w-[380px] bg-white border-2 border-[#e64a19] rounded-lg shadow-2xl overflow-hidden">
+      <div class="xtd-side-header flex items-center justify-between px-3 py-2">
+        <span>🔒 Xác nhận mật khẩu (Admin Token)</span>
+        <button type="button" onclick="closeHeaderPasswordModal()" class="text-white font-bold cursor-pointer px-1">✕</button>
+      </div>
+      <form onsubmit="submitHeaderPasswordForm(event)" class="p-3 space-y-2.5 text-xs">
+        <div class="text-slate-700 leading-relaxed">
+          Nhập mật khẩu <b>Admin Token</b> để mở khóa cụm nút chức năng trên trang chủ (chỉ hỏi 1 lần trong phiên mở tab này).
+        </div>
+        <div>
+          <label for="xtdAuthPasswordInput" class="block font-bold text-[#333] mb-1">Mật khẩu:</label>
+          <div class="flex items-center gap-1.5">
+            <input type="password" id="xtdAuthPasswordInput" autocomplete="off" placeholder="Nhập Admin Token..." class="flex-1 border border-slate-400 rounded px-2.5 py-1.5 focus:outline-none focus:border-[#e64a19]">
+            <button type="button" id="xtdAuthTogglePwdBtn" onclick="toggleHeaderPasswordVisibility()" class="border border-slate-400 bg-[#f5f5f5] hover:bg-orange-50 px-2.5 py-1.5 rounded font-semibold cursor-pointer">Hiện</button>
+          </div>
+        </div>
+        <div id="xtdAuthErrorMsg" class="hidden text-[11px] font-bold text-[#d50000] bg-red-50 border border-red-300 rounded px-2.5 py-1.5"></div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" onclick="closeHeaderPasswordModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-3 py-1.5 rounded cursor-pointer">
+            Hủy
+          </button>
+          <button type="submit" id="xtdAuthSubmitBtn" class="bg-[#e64a19] hover:bg-[#d84315] text-white font-bold px-3.5 py-1.5 rounded shadow cursor-pointer disabled:opacity-60">
+            🔓 Xác nhận mở khóa
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Hộp thoại Xuất dữ liệu JSON theo số năm -->
   <div id="xtdExportModal" onclick="if (event.target === this) closeXtdExportModal()" class="fixed inset-0 z-50 bg-black/50 hidden items-center justify-center p-3">
     <div class="w-full max-w-[460px] bg-white border-2 border-[#e64a19] rounded-lg shadow-2xl overflow-hidden">
@@ -288,6 +324,7 @@
   <script src="js/chat.js" defer></script>
   <script src="js/sync.js" defer></script>
   <script src="js/export.js" defer></script>
+  <script src="js/auth.js" defer></script>
   <script src="js/app.js" defer></script>
 </body>
 </html>
