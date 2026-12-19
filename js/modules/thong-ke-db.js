@@ -1,14 +1,201 @@
-function setDbTuanLimit(val) {
-  dbTuanLimit = val === 'all' ? 'all' : (parseInt(val, 10) || 42);
+let dbTuanStartDate = '';
+let dbTuanEndDate = '';
+let dbTuanShowDate = true;
+
+function toggleDbTuanShowDate(checked) {
+  dbTuanShowDate = Boolean(checked);
+  const ws = document.getElementById('xtdWorkspace');
+  if (ws) renderDbTuanView(ws);
+}
+
+function closeDbTuanDayPanel() {
+  const panel = document.getElementById('dbTuanDetailPanel');
+  if (!panel) return;
+  panel.classList.add('hidden');
+  panel.classList.remove('flex');
+}
+
+function buildDbTuanFullDayCardHtml(dayObj) {
+  const shortLabels = ['DB', 'G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'G7'];
+  const parts = dayObj.date.split('/');
+  const dt = new Date(parseInt(parts[2], 10), parseInt(parts[1], 10) - 1, parseInt(parts[0], 10));
+  const dow = dt.getDay();
+  const dowFull = (DAYS_OF_WEEK_VN[dow] || '').toUpperCase();
+  const provinceName = PROVINCES_BY_DAY[dow] || 'Hà Nội';
+
+  const dauMap = Array.from({ length: 10 }, () => []);
+  const visualRows = [];
+  dayObj.giai.forEach((group, gIdx) => {
+    group.forEach(numStr => {
+      const last2 = numStr.slice(-2);
+      const h = parseInt(last2[0], 10);
+      if (!isNaN(h)) dauMap[h].push(last2[1]);
+    });
+    const isDb = gIdx === 0;
+    const perRow = group.length === 6 ? 3 : (group.length === 4 && gIdx === 4 ? 4 : group.length);
+    const totalRows = Math.ceil(group.length / perRow);
+    for (let r = 0; r < totalRows; r++) {
+      const slice = group.slice(r * perRow, (r + 1) * perRow);
+      const numsHtml = `<div class="flex items-center justify-center flex-wrap ${gIdx === 4 || gIdx === 7 ? 'gap-x-5' : 'gap-x-6'} gap-y-0.5">${slice.map(s => `<span>${s}</span>`).join('')}</div>`;
+      visualRows.push({
+        gIdx,
+        isDb,
+        isFirstSubRow: r === 0,
+        rowSpan: totalRows,
+        numsHtml
+      });
+    }
+  });
+  dauMap.forEach(arr => arr.sort());
+
+  let combinedRows = '';
+  const totalDisplayRows = Math.max(10, visualRows.length);
+  for (let rowIdx = 0; rowIdx < totalDisplayRows; rowIdx++) {
+    const vr = visualRows[rowIdx];
+    const tails = rowIdx < 10 ? (dauMap[rowIdx] || []) : [];
+    let rowLeft = '';
+    if (vr) {
+      if (vr.isFirstSubRow) {
+        rowLeft += `<td ${vr.rowSpan > 1 ? `rowspan="${vr.rowSpan}"` : ''} class="border border-[#bdbdbd] bg-[#f7f7f7] text-left px-2.5 py-1.5 font-normal text-[#333] w-14 text-[14px] align-middle">${shortLabels[vr.gIdx] || ''}</td>`;
+      }
+      const topBorderCls = (vr.rowSpan > 1 && !vr.isFirstSubRow) ? 'border-t-0' : '';
+      const bottomBorderCls = (vr.rowSpan > 1 && vr.isFirstSubRow) ? 'border-b-0' : '';
+      rowLeft += `<td class="border border-[#bdbdbd] ${topBorderCls} ${bottomBorderCls} text-center px-3 ${vr.isDb ? 'py-1.5 font-bold text-[#d50000] text-[24px] leading-tight tracking-wide' : 'py-1.5 font-semibold text-[#111] text-[20px] leading-snug'} align-middle">${vr.numsHtml}</td>`;
+    } else {
+      rowLeft = '<td colspan="2" class="border border-[#bdbdbd] bg-white"></td>';
+    }
+    const dauCell = rowIdx < 10 ? String(rowIdx) : '';
+    const duoiCell = rowIdx < 10 ? tails.join(', ') : '';
+    combinedRows += `
+      <tr>
+        ${rowLeft}
+        <td class="border border-[#bdbdbd] text-center font-semibold text-[#111] w-11 py-1 text-[19px] bg-[#f7f7f7] align-middle">${dauCell}</td>
+        <td class="border border-[#bdbdbd] text-left px-2.5 py-1 font-semibold text-[#111] text-[19px] leading-tight w-[160px] align-middle">${duoiCell}</td>
+      </tr>
+    `;
+  }
+
+  return `
+    <div class="w-full max-w-[700px] max-h-[90vh] overflow-auto bg-white border-2 border-[#c62828] rounded shadow-2xl">
+      <div class="sticky top-0 z-10 bg-[#c62828] text-white font-bold px-3 py-2 text-[15px] uppercase tracking-tight flex items-center justify-between gap-2">
+        <span>XỔ SỐ MIỀN BẮC NGÀY ${dayObj.date} (${dowFull})</span>
+        <button type="button" onclick="closeDbTuanDayPanel()" class="bg-white/20 hover:bg-white/30 text-white font-bold px-2.5 py-0.5 rounded text-xs cursor-pointer" title="Đóng">✕ Đóng</button>
+      </div>
+      <table class="w-full border-collapse">
+        <thead>
+          <tr class="bg-[#f0f0f0] text-[#333] h-[30px]">
+            <th colspan="2" class="border border-[#bdbdbd] px-2.5 text-[13px] font-bold italic text-left">
+              XSMB &gt; XSMB ${DAYS_OF_WEEK_VN[dow] || ''} (${provinceName})
+            </th>
+            <th class="border border-[#bdbdbd] text-[13px] font-bold w-11 text-center">ĐẦU</th>
+            <th class="border border-[#bdbdbd] text-[13px] font-bold w-[160px] text-center">ĐUÔI</th>
+          </tr>
+        </thead>
+        <tbody>${combinedRows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function openDbTuanDayPanel(dateStr) {
+  if (!Array.isArray(historyData)) return;
+  const dayObj = historyData.find(d => d && d.date === dateStr);
+  if (!dayObj) return;
+
+  let panel = document.getElementById('dbTuanDetailPanel');
+  if (!panel) {
+    panel = document.createElement('div');
+    panel.id = 'dbTuanDetailPanel';
+    panel.className = 'fixed inset-0 z-[90] bg-black/50 hidden items-center justify-center p-3';
+    panel.addEventListener('click', (e) => {
+      if (e.target === panel) closeDbTuanDayPanel();
+    });
+    document.body.appendChild(panel);
+  }
+
+  panel.innerHTML = buildDbTuanFullDayCardHtml(dayObj);
+  panel.classList.remove('hidden');
+  panel.classList.add('flex');
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    const panel = document.getElementById('dbTuanDetailPanel');
+    if (panel && !panel.classList.contains('hidden')) {
+      closeDbTuanDayPanel();
+    }
+  }
+});
+
+function dmyToIsoDateInput(dmy) {
+  const parts = String(dmy || '').split('/');
+  if (parts.length !== 3) return '';
+  return `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`;
+}
+
+function isoDateInputToKey(iso) {
+  const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return 0;
+  return parseInt(`${m[1]}${m[2]}${m[3]}`, 10);
+}
+
+function shiftIsoDateDays(iso, deltaDays) {
+  const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return iso;
+  const dt = new Date(Date.UTC(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10) + deltaDays));
+  const yyyy = dt.getUTCFullYear();
+  const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+  const dd = String(dt.getUTCDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+function onDbTuanDateRangeChange(changedWhich) {
+  const startEl = document.getElementById('dbTuanStartDate');
+  const endEl = document.getElementById('dbTuanEndDate');
+  let startVal = startEl ? startEl.value : dbTuanStartDate;
+  let endVal = endEl ? endEl.value : dbTuanEndDate;
+
+  if (startVal && endVal && startVal > endVal) {
+    if (changedWhich === 'start') {
+      endVal = startVal;
+    } else {
+      startVal = endVal;
+    }
+  }
+
+  dbTuanStartDate = startVal;
+  dbTuanEndDate = endVal;
   const ws = document.getElementById('xtdWorkspace');
   if (ws) renderDbTuanView(ws);
 }
 
 function renderDbTuanView(ws) {
   if (!ws || !Array.isArray(historyData) || historyData.length === 0) return;
-  const endIdx = Math.min(Math.max(0, currentDateIdx), historyData.length - 1);
-  const startIdx = dbTuanLimit === 'all' ? 0 : Math.max(0, endIdx - dbTuanLimit + 1);
-  const slice = historyData.slice(startIdx, endIdx + 1);
+
+  const sorted = historyData
+    .slice()
+    .sort((a, b) => parseDateSortableKey(a.date) - parseDateSortableKey(b.date));
+  const minDateIso = dmyToIsoDateInput(sorted[0].date);
+  const maxDateIso = dmyToIsoDateInput(sorted[sorted.length - 1].date);
+
+  if (!dbTuanEndDate || dbTuanEndDate < minDateIso || dbTuanEndDate > maxDateIso) {
+    dbTuanEndDate = maxDateIso;
+  }
+  if (!dbTuanStartDate || dbTuanStartDate < minDateIso || dbTuanStartDate > maxDateIso) {
+    const defaultStart = shiftIsoDateDays(dbTuanEndDate, -41);
+    dbTuanStartDate = defaultStart < minDateIso ? minDateIso : defaultStart;
+  }
+  if (dbTuanStartDate > dbTuanEndDate) {
+    dbTuanStartDate = dbTuanEndDate;
+  }
+
+  const startKey = isoDateInputToKey(dbTuanStartDate);
+  const endKey = isoDateInputToKey(dbTuanEndDate);
+  const slice = sorted.filter(dayObj => {
+    const k = parseDateSortableKey(dayObj.date);
+    return k >= startKey && k <= endKey;
+  });
+
   const weeks = [];
   let currentWeek = Array(7).fill(null);
   slice.forEach(dayObj => {
@@ -23,28 +210,26 @@ function renderDbTuanView(ws) {
     currentWeek[colIdx] = { date: `${parts[0]}/${parts[1]}`, first3: fullDb.slice(0, 3), last2: fullDb.slice(-2) };
   });
   if (currentWeek.some(Boolean)) weeks.push(currentWeek);
-  const rowsHtml = weeks.map(week => `<tr>${week.map((cell, cIdx) => {
-    const bg = cIdx >= 5 ? 'bg-emerald-50/70' : 'bg-white';
-    if (!cell) return `<td class="border border-[#bdbdbd] py-2.5 px-1.5 ${bg}"></td>`;
-    return `<td class="border border-[#bdbdbd] py-2.5 px-1.5 text-center ${bg}"><div class="font-extrabold text-base sm:text-lg tracking-wide leading-tight"><span class="text-slate-900">${cell.first3}</span><span class="text-[#d50000] font-black">${cell.last2}</span></div><div class="text-xs font-semibold text-slate-600 mt-0.5">${cell.date}</div></td>`;
-  }).join('')}</tr>`).join('');
+
+  const rowsHtml = weeks.length === 0
+    ? '<tr><td colspan="7" class="border border-[#bdbdbd] py-4 text-center text-slate-500">Không có dữ liệu trong khoảng ngày đã chọn.</td></tr>'
+    : weeks.map(week => `<tr>${week.map((cell, cIdx) => {
+        const bg = cIdx >= 5 ? 'bg-emerald-50/70' : 'bg-white';
+        if (!cell) return `<td class="border border-[#bdbdbd] py-2.5 px-1.5 ${bg}"></td>`;
+        return `<td class="border border-[#bdbdbd] py-2.5 px-1.5 text-center ${bg}"><div class="font-extrabold text-base sm:text-lg tracking-wide leading-tight"><span class="text-slate-900">${cell.first3}</span><span class="text-[#d50000] font-black">${cell.last2}</span></div><div class="text-xs font-semibold text-slate-600 mt-0.5">${cell.date}</div></td>`;
+      }).join('')}</tr>`).join('');
+
   ws.innerHTML = `
     <div class="space-y-2">
-      <div class="bg-orange-50 border border-orange-200 p-2 rounded flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span class="font-bold text-[#bf360c]">
-          Bảng đặc biệt tuần XSMB (<b>${slice.length}</b> kỳ gần nhất, tính đến <b>${historyData[endIdx].date}</b>).
-        </span>
-        <div class="flex items-center gap-1.5 text-black">
-          <span class="font-bold">Số kỳ:</span>
-          <select onchange="setDbTuanLimit(this.value)" class="border border-slate-400 bg-white px-2 py-0.5 rounded font-bold cursor-pointer">
-            <option value="42" ${dbTuanLimit === 42 ? 'selected' : ''}>42 kỳ (6 tuần)</option>
-            <option value="60" ${dbTuanLimit === 60 ? 'selected' : ''}>60 kỳ (~2 tháng)</option>
-            <option value="90" ${dbTuanLimit === 90 ? 'selected' : ''}>90 kỳ (3 tháng)</option>
-            <option value="180" ${dbTuanLimit === 180 ? 'selected' : ''}>180 kỳ (6 tháng)</option>
-            <option value="365" ${dbTuanLimit === 365 ? 'selected' : ''}>365 kỳ (1 năm)</option>
-            <option value="all" ${dbTuanLimit === 'all' ? 'selected' : ''}>Toàn bộ (${endIdx + 1} kỳ)</option>
-          </select>
-        </div>
+      <div class="bg-orange-50 border border-orange-200 p-2 rounded flex flex-wrap items-center gap-3 text-xs">
+        <label class="inline-flex items-center gap-1.5 font-bold text-[#bf360c]">
+          <span>Ngày bắt đầu:</span>
+          <input type="date" id="dbTuanStartDate" value="${dbTuanStartDate}" min="${minDateIso}" max="${maxDateIso}" onchange="onDbTuanDateRangeChange('start')" class="border border-slate-400 bg-white text-black px-2 py-1 rounded font-bold cursor-pointer">
+        </label>
+        <label class="inline-flex items-center gap-1.5 font-bold text-[#bf360c]">
+          <span>Ngày kết thúc:</span>
+          <input type="date" id="dbTuanEndDate" value="${dbTuanEndDate}" min="${minDateIso}" max="${maxDateIso}" onchange="onDbTuanDateRangeChange('end')" class="border border-slate-400 bg-white text-black px-2 py-1 rounded font-bold cursor-pointer">
+        </label>
       </div>
       <div class="overflow-auto border border-[#9e9e9e] bg-white max-h-[68vh]">
         <table class="w-full min-w-[520px] border-collapse text-xs">

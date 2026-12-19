@@ -6,6 +6,10 @@ function openXtdModule(modId) {
 
   const headingEl = document.getElementById('xtdMainHeading');
   const ws = document.getElementById('xtdWorkspace');
+  const globalFilterEl = document.getElementById('globalFilterControls');
+  if (globalFilterEl) {
+    globalFilterEl.classList.toggle('hidden', modId === 'db-tuan');
+  }
 
   if (modId === 'kq-mien-bac' || modId === 'kq-tinh') {
     headingEl.textContent = 'Tường thuật trực tiếp KQXS MB - Kết quả tự cập nhật không cần bấm phím F5';
