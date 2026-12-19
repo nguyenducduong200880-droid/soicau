@@ -207,7 +207,7 @@ function renderDbTuanView(ws) {
       currentWeek = Array(7).fill(null);
     }
     const fullDb = dayObj.giai[0][0];
-    currentWeek[colIdx] = { date: `${parts[0]}/${parts[1]}`, first3: fullDb.slice(0, 3), last2: fullDb.slice(-2) };
+    currentWeek[colIdx] = { fullDate: dayObj.date, date: `${parts[0]}/${parts[1]}`, first3: fullDb.slice(0, 3), last2: fullDb.slice(-2) };
   });
   if (currentWeek.some(Boolean)) weeks.push(currentWeek);
 
@@ -216,7 +216,8 @@ function renderDbTuanView(ws) {
     : weeks.map(week => `<tr>${week.map((cell, cIdx) => {
         const bg = cIdx >= 5 ? 'bg-emerald-50/70' : 'bg-white';
         if (!cell) return `<td class="border border-[#bdbdbd] py-2.5 px-1.5 ${bg}"></td>`;
-        return `<td class="border border-[#bdbdbd] py-2.5 px-1.5 text-center ${bg}"><div class="font-extrabold text-base sm:text-lg tracking-wide leading-tight"><span class="text-slate-900">${cell.first3}</span><span class="text-[#d50000] font-black">${cell.last2}</span></div><div class="text-xs font-semibold text-slate-600 mt-0.5">${cell.date}</div></td>`;
+        const dateLine = dbTuanShowDate ? `<div class="text-xs font-semibold text-slate-600 mt-0.5">${cell.date}</div>` : '';
+        return `<td onclick="openDbTuanDayPanel('${cell.fullDate}')" title="Bấm xem kết quả đầy đủ ngày ${cell.fullDate}" class="border border-[#bdbdbd] py-2.5 px-1.5 text-center cursor-pointer hover:bg-amber-100/80 transition-colors ${bg}"><div class="font-extrabold text-base sm:text-lg tracking-wide leading-tight"><span class="text-slate-900">${cell.first3}</span><span class="text-[#d50000] font-black">${cell.last2}</span></div>${dateLine}</td>`;
       }).join('')}</tr>`).join('');
 
   ws.innerHTML = `
@@ -229,6 +230,10 @@ function renderDbTuanView(ws) {
         <label class="inline-flex items-center gap-1.5 font-bold text-[#bf360c]">
           <span>Ngày kết thúc:</span>
           <input type="date" id="dbTuanEndDate" value="${dbTuanEndDate}" min="${minDateIso}" max="${maxDateIso}" onchange="onDbTuanDateRangeChange('end')" class="border border-slate-400 bg-white text-black px-2 py-1 rounded font-bold cursor-pointer">
+        </label>
+        <label class="inline-flex items-center gap-1.5 font-bold text-[#333] cursor-pointer bg-white border border-slate-300 px-2.5 py-1 rounded hover:bg-orange-100/50">
+          <input type="checkbox" id="dbTuanShowDateToggle" ${dbTuanShowDate ? 'checked' : ''} onchange="toggleDbTuanShowDate(this.checked)" class="accent-[#e64a19] cursor-pointer">
+          <span>Hiện ngày tháng</span>
         </label>
       </div>
       <div class="overflow-auto border border-[#9e9e9e] bg-white max-h-[68vh]">
