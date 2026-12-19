@@ -172,6 +172,106 @@ function buildBacNhoDbHtml(endIdx) {
   `;
 }
 
+function showXtdToast(msg, duration = 3500) {
+  let el = document.getElementById('xtdToast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'xtdToast';
+    el.className = 'fixed top-4 left-1/2 -translate-x-1/2 z-[100] hidden max-w-[90vw] bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-lg shadow-xl border border-amber-400';
+    document.body.appendChild(el);
+  }
+  el.innerHTML = String(msg).replace(/\n/g, '<br>');
+  el.classList.remove('hidden');
+  clearTimeout(window.__xtdToastTimer);
+  window.__xtdToastTimer = setTimeout(() => el.classList.add('hidden'), duration);
+}
+
+function copyTextToClipboard(text, successMsg = 'Đã copy vào bộ nhớ tạm!') {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.left = '-9999px';
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    const ok = document.execCommand('copy');
+    if (ok) {
+      showXtdToast(successMsg, 4000);
+      return;
+    }
+    throw new Error('copy command returned false');
+  } catch (err) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text)
+        .then(() => showXtdToast(successMsg, 4000))
+        .catch(() => showXtdToast('Không copy tự động được. Hãy bấm nút Tải file .md!'));
+    } else {
+      showXtdToast('Không copy tự động được. Hãy bấm nút Tải file .md!');
+    }
+  } finally {
+    document.body.removeChild(ta);
+  }
+}
+
+function downloadTextFile(filename, content) {
+  const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  showXtdToast(`⬇️ Đã tải file báo cáo: <b>${filename}</b>`, 3500);
+}
+
+function generateBridgeMarkdownReport(endIdx, parsed, isDbOnly, useRev) {
+  const dateStr = historyData[endIdx].date;
+  const modeName = isDbOnly
+    ? (useRev ? 'Cầu Đặc Biệt Cặp (Có Lộn)' : 'Cầu Đặc Biệt Bạch Thủ (1 số, duyệt đủ 2 chiều i≠j)')
+    : (useRev ? 'Cầu Loto Cặp (Có Lộn)' : 'Cầu Loto Bạch Thủ (1 số, duyệt đủ 2 chiều i≠j)');
+  const refDigits = parsed[endIdx].digits;
+  const uniqueNums = Array.from(new Set(xtdBridges.map(b => b.pair))).sort();
+
+  const lines = [
+    `# BÁO CÁO SOI CẦU CHUẨN TỪ CODE — KỲ ${dateStr}`,
+    '',
+    `> **LƯU Ý CHO NOTEBOOKLM:** Đây là số liệu chính xác 100% được tính bằng vòng lặp JavaScript trên toàn bộ ${refDigits.length} vị trí (${historyData.length} kỳ lịch sử). **Chỉ sử dụng đúng số liệu trong báo cáo này để phân tích, không tự suy đoán hay chạy lại vòng lặp.**`,
+    '',
+    `- **Chế độ:** ${modeName}`,
+    `- **Biên độ tối thiểu:** ≥ ${xtdBridgeMinDays} ngày`,
+    `- **Tổng số cầu phát sinh:** ${xtdBridges.length} cầu`,
+    `- **Số con duy nhất (rút gọn):** ${uniqueNums.length} con`,
+    `- **Dàn số duy nhất:** \`${uniqueNums.join(', ')}\``,
+    '',
+    '## Bảng Chi Tiết Các Cầu Chạy Thông (tối đa 200 cầu dài nhất)',
+    '| STT | Số chốt | Biên độ | Vị trí 1 | Vị trí 2 | Chi tiết tọa độ |',
+    '| :---: | :---: | :---: | :---: | :---: | :--- |'
+  ];
+
+  xtdBridges.slice(0, 200).forEach((b, idx) => {
+    const l1 = refDigits[b.pos1] ? refDigits[b.pos1].label : `Vị trí ${b.pos1}`;
+    const l2 = refDigits[b.pos2] ? refDigits[b.pos2].label : `Vị trí ${b.pos2}`;
+    lines.push(`| ${idx + 1} | **${b.pair}** | ${b.streak}N | ${b.pos1} | ${b.pos2} | ${l1} + ${l2} |`);
+  });
+
+  return lines.join('\n');
+}
+
+function exportBridgeReport(action) {
+  if (!window.__lastBridgeReportMd) {
+    showXtdToast('Chưa có dữ liệu cầu để xuất.');
+    return;
+  }
+  if (action === 'copy') {
+    copyTextToClipboard(window.__lastBridgeReportMd, '📋 Đã copy Báo Cáo Soi Cầu chuẩn Markdown! Dán thẳng vào NotebookLM làm Source nhé.');
+  } else {
+    const dateSafe = (historyData[currentDateIdx]?.date || 'xsmb').replace(/\//g, '-');
+    downloadTextFile(`bao_cao_soi_cau_${dateSafe}.md`, window.__lastBridgeReportMd);
+  }
+}
+
 function renderSoiCauView(ws) {
   if (!ws || !Array.isArray(historyData) || historyData.length === 0) return;
   const parsed = historyData.map(flattenDayDigits);
@@ -208,8 +308,11 @@ function renderSoiCauView(ws) {
   }
 
   xtdBridges = [];
+  const isOrderedBt = !useRev; // Bạch thủ duyệt đủ cả 2 chiều (i !== j)
   for (let i = 0; i < totalPos; i++) {
-    for (let j = i + 1; j < totalPos; j++) {
+    const jStart = isOrderedBt ? 0 : i + 1;
+    for (let j = jStart; j < totalPos; j++) {
+      if (i === j) continue;
       let streak = 0;
       let startIdx = endIdx;
       const steps = [];
@@ -240,6 +343,8 @@ function renderSoiCauView(ws) {
 
   xtdBridges.sort((a, b) => b.streak - a.streak || a.pair.localeCompare(b.pair));
   if (xtdSelectedBridgeIdx >= xtdBridges.length) xtdSelectedBridgeIdx = -1;
+
+  window.__lastBridgeReportMd = generateBridgeMarkdownReport(endIdx, parsed, isDbOnly, useRev);
 
   const chipsHtml = xtdBridges.length === 0
     ? '<span class="text-slate-500 text-xs">Không tìm thấy đường cầu nào đạt biên độ này.</span>'
@@ -291,7 +396,9 @@ function renderSoiCauView(ws) {
             <input type="checkbox" ${useRev ? 'checked' : ''} ${(xtdBridgeTarget === 'bt' || xtdBridgeTarget === 'db-bt') ? 'disabled' : ''} onchange="toggleXtdBridgeIncludeRev(this.checked)"> Cả lộn
           </label>
         </div>
-        <div class="flex items-center gap-1">
+        <div class="flex flex-wrap items-center gap-1">
+          <button onclick="exportBridgeReport('copy')" class="bg-[#1565c0] hover:bg-[#0d47a1] text-white font-bold px-2.5 py-1 rounded text-xs cursor-pointer" title="Copy báo cáo chuẩn Markdown để dán vào NotebookLM">📋 Copy cho NotebookLM</button>
+          <button onclick="exportBridgeReport('download')" class="bg-[#2e7d32] hover:bg-[#1b5e20] text-white font-bold px-2.5 py-1 rounded text-xs cursor-pointer" title="Tải file .md để upload lên NotebookLM">⬇️ Tải .md</button>
           <button onclick="setXtdBridgeLayout('horizontal')" class="${btnClass(xtdBridgeLayout === 'horizontal')}">Xếp ngang</button>
           <button onclick="setXtdBridgeLayout('vertical')" class="${btnClass(xtdBridgeLayout === 'vertical')}">Xếp dọc</button>
         </div>
